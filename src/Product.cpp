@@ -1,8 +1,20 @@
 #include "../include/Product.h"
 #include <iostream>
 
-Product::Product(int id, std::string n, double p, int stock)
-    : productId(id), name(n), price(p), stockQuantity(stock) {}
+    Product :: Product(int id, std::string n, double p, int stock)
+        : productId(id),
+          name(n),
+          price(p),
+          stockQuantity(stock) {
+
+        if (price <= 0) {
+            throw std::invalid_argument("Price must be greater than zero");
+        }
+
+        if (stockQuantity < 0) {
+            throw std::invalid_argument("Stock cannot be negative");
+        }
+    }
 
 int Product::getProductId() const {
     return productId;
