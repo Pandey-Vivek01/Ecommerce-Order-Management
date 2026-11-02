@@ -38,6 +38,7 @@ int main() {
 }
     */
 
+    /*
 #include <iostream>
 #include <cassert>
 #include "../include/Inventory.h"
@@ -94,6 +95,89 @@ int main() {
     std::cout << "\nAll removal tests passed!\n";
 
     std::cout << "\nAll tests passed!\n";
+
+    return 0;
+}
+    */
+
+/*
+
+#include "../include/Customer.h"
+#include <iostream>
+
+int main() {
+    try {
+        Customer c1(0, "Vivek", "vivek@gmail.com", "9876543210");
+
+        c1.displayCustomerDetails();
+
+    } catch (const std::exception& e) {
+        std::cout << "Error: " << e.what() << '\n';
+    }
+
+    return 0;
+}
+    */
+
+#include "../include/Customer.h"
+#include "../include/CustomerManager.h"
+#include <iostream>
+
+int main() {
+
+    CustomerManager manager;
+
+    // 1. Create customers
+    Customer c1(101, "Vivek", "vivek@gmail.com", "9876543210");
+    Customer c2(102, "Rahul", "rahul@gmail.com", "9876543211");
+    Customer c3(103, "Aman", "aman@gmail.com", "9876543212");
+
+    // 2. Add customers
+    std::cout << "\n--- Adding Customers ---\n";
+
+    std::cout << manager.addCustomer(c1) << '\n';
+    std::cout << manager.addCustomer(c2) << '\n';
+    std::cout << manager.addCustomer(c3) << '\n';
+
+    // 3. Test duplicate customer
+    std::cout << "\n--- Duplicate Test ---\n";
+
+    std::cout << manager.addCustomer(c1) << '\n';
+
+    // 4. Search customer
+    std::cout << "\n--- Search Test ---\n";
+
+    Customer* found = manager.findCustomerById(102);
+
+    if (found != nullptr) {
+        found->displayCustomerDetails();
+    } else {
+        std::cout << "Customer not found!\n";
+    }
+
+    // 5. Search nonexistent customer
+    std::cout << "\n--- Invalid Search ---\n";
+
+    Customer* missing = manager.findCustomerById(999);
+
+    if (missing == nullptr) {
+        std::cout << "Customer not found!\n";
+    }
+
+    // 6. Display all customers
+    std::cout << "\n--- All Customers ---\n";
+
+    manager.displayAllCustomers();
+
+    // 7. Remove customer
+    std::cout << "\n--- Remove Customer ---\n";
+
+    std::cout << manager.removeCustomer(102) << '\n';
+
+    // 8. Display after removal
+    std::cout << "\n--- Customers After Removal ---\n";
+
+    manager.displayAllCustomers();
 
     return 0;
 }
