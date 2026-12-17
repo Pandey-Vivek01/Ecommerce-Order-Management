@@ -2,24 +2,26 @@
 #include <iostream> // <iostream> is needed for displaying customer details.
 #include <stdexcept> // provides exceptions for invalid customer data.
 
-Customer::Customer(int id , std::string name , std::string email , std::string phone)
-    : customerId(id),
-      name(name),
+
+Customer::Customer(int id, std::string name,
+                   std::string email, std::string phone)
+    : name(name),
       email(email),
-      phone(phone){
+      phone(phone),
+      customerId(id) {
 
-        if(customerId <= 0){
-            throw std::invalid_argument("Customer Id must be positive");
-        }
+    if (customerId <= 0) {
+        throw std::invalid_argument("Customer Id must be positive");
+    }
 
-        if(this->name.empty()){
-            throw std::invalid_argument("Customer name cannot be empty");
-        }
+    if (this->name.empty()) {
+        throw std::invalid_argument("Customer name cannot be empty");
+    }
 
-        if (this->email.empty()) {
-          throw std::invalid_argument("Customer email cannot be empty");
-        }
-      }
+    if (this->email.empty()) {
+        throw std::invalid_argument("Customer email cannot be empty");
+    }
+}
 
 
 int Customer::getCustomerId() const{

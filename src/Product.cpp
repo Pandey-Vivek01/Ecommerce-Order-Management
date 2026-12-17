@@ -1,4 +1,5 @@
 #include "../include/Product.h"
+#include <stdexcept>
 #include <iostream>
 
     Product :: Product(int id, std::string n, double p, int stock)
