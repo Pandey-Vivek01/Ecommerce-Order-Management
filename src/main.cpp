@@ -119,6 +119,8 @@ int main() {
 }
     */
 
+/*
+
 #include "../include/Customer.h"
 #include "../include/CustomerManager.h"
 #include <iostream>
@@ -178,6 +180,24 @@ int main() {
     std::cout << "\n--- Customers After Removal ---\n";
 
     manager.displayAllCustomers();
+
+    return 0;
+}
+
+*/
+
+#include "../include/CartItem.h"
+#include <iostream>
+
+int main() {
+    CartItem item(101, 2);
+
+    std::cout << item.getProductId() << '\n';
+    std::cout << item.getQuantity() << '\n';
+
+    item.setQuantity(5);
+
+    std::cout << item.getQuantity() << '\n';
 
     return 0;
 }
