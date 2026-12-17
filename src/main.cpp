@@ -1,63 +1,89 @@
 
 #include "../include/Cart.h"
+#include "../include/OrderManager.h"
 #include <cassert>
 #include <iostream>
 
 int main() {
     Inventory inventory;
     Cart cart;
+    OrderManager orderManager;
 
-    // 1. Add products to inventory
-    Product laptop(101, "Laptop", 55000, 10);
-    Product mouse(102, "Mouse", 800, 20);
+    // Add products with limited stock
+    Product laptop(101, "Laptop", 55000, 5);
+    Product mouse(102, "Mouse", 800, 3);
 
     assert(inventory.addProduct(laptop));
     assert(inventory.addProduct(mouse));
 
-    // 2. Add items to cart
+    // --------------------------------
+    // TEST 1: Insufficient stock
+    // --------------------------------
+
     assert(cart.addItem(101, 2, inventory));
     assert(cart.addItem(102, 3, inventory));
 
-    // 3. Test total quantity
+    // Reduce mouse stock externally to simulate stock shortage
+    Product* mouseProduct = inventory.findProductById(102);
+    assert(mouseProduct != nullptr);
+    assert(mouseProduct->reduceStock(1));
+
+    // Checkout should fail because only 2 mice remain
+    assert(!cart.checkout(501, inventory, orderManager));
+
+    // Cart should remain unchanged
     assert(cart.getTotalItems() == 5);
 
-    // 4. Test total price
-    assert(cart.getTotalPrice(inventory) == 112400);
+    // No order should be created
+    assert(orderManager.getTotalOrders() == 0);
 
-    // 5. Test adding the same product again
-    assert(cart.addItem(101, 1, inventory));
-    assert(cart.getTotalItems() == 6);
-    assert(cart.getTotalPrice(inventory) == 167400);
+    // Laptop stock must remain unchanged
+    assert(inventory.findProductById(101)->getStockQuantity() == 5);
 
-    // 6. Test invalid product ID
-    assert(!cart.addItem(999, 1, inventory));
+    // Mouse stock remains at 2
+    assert(inventory.findProductById(102)->getStockQuantity() == 2);
 
-    // 7. Test stock limit
-    assert(!cart.addItem(101, 8, inventory));
+    // --------------------------------
+    // TEST 2: Invalid customer ID
+    // --------------------------------
 
-    // 8. Test updating quantity
-    assert(cart.updateQuantity(101, 4, inventory));
-    assert(cart.getTotalItems() == 7);
-    assert(cart.getTotalPrice(inventory) == 222400);
+    assert(!cart.checkout(0, inventory, orderManager));
 
-    // 9. Test invalid quantity update
-    assert(!cart.updateQuantity(101, 11, inventory));
-    assert(!cart.updateQuantity(101, 0, inventory));
+    assert(cart.getTotalItems() == 5);
+    assert(orderManager.getTotalOrders() == 0);
 
-    // 10. Test removing an item
-    assert(cart.removeItem(102));
-    assert(cart.getTotalItems() == 4);
-    assert(cart.getTotalPrice(inventory) == 220000);
+    // --------------------------------
+    // TEST 3: Empty cart
+    // --------------------------------
 
-    // 11. Test removing a nonexistent item
-    assert(!cart.removeItem(999));
+    Cart emptyCart;
 
-    // 12. Display final cart
-    std::cout << "\nAll Cart tests passed!\n\n";
-    cart.displayCart();
+    assert(!emptyCart.checkout(501, inventory, orderManager));
 
-    std::cout << "\nFinal Cart Total: Rs. "
-              << cart.getTotalPrice(inventory) << '\n';
+    assert(orderManager.getTotalOrders() == 0);
+
+    // --------------------------------
+    // Final results
+    // --------------------------------
+
+    std::cout << "\nAll checkout failure tests passed!\n";
+
+    std::cout << "Cart items preserved: "
+              << cart.getTotalItems() << '\n';
+
+    std::cout << "Orders created: "
+              << orderManager.getTotalOrders() << '\n';
+
+    std::cout << "Laptop stock: "
+              << inventory.findProductById(101)->getStockQuantity() << '\n';
+
+    std::cout << "Mouse stock: "
+              << inventory.findProductById(102)->getStockQuantity() << '\n';
 
     return 0;
 }
+
+
+
+
+

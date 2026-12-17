@@ -1,6 +1,10 @@
 
 #include "../include/Cart.h"
+#include "../include/OrderManager.h"
+
 #include <iostream>
+#include <utility>
+#include <vector>
 
 bool Cart::addItem(int productId, int quantity, Inventory& inventory) {
     if (productId <= 0 || quantity <= 0) {
@@ -61,7 +65,8 @@ double Cart::getTotalPrice(Inventory& inventory) const {
     double total = 0.0;
 
     for (const CartItem& item : items) {
-        Product* product = inventory.findProductById(item.getProductId());
+        Product* product =
+            inventory.findProductById(item.getProductId());
 
         if (product == nullptr) {
             return 0.0;
@@ -110,3 +115,91 @@ void Cart::displayCart() const {
 
     std::cout << "Total Items: " << getTotalItems() << '\n';
 }
+
+bool Cart::checkout(int customerId, Inventory& inventory,
+                    OrderManager& orderManager) {
+
+    // Step 1: Validate customer and cart
+    if (customerId <= 0 || items.empty()) {
+        return false;
+    }
+
+    // Step 2: Prepare order items before modifying inventory
+    std::vector<OrderItem> orderItems;
+    orderItems.reserve(items.size());
+
+    for (const CartItem& item : items) {
+        Product* product =
+            inventory.findProductById(item.getProductId());
+
+        if (product == nullptr ||
+            item.getQuantity() <= 0 ||
+            item.getQuantity() > product->getStockQuantity()) {
+            return false;
+        }
+
+        orderItems.emplace_back(
+            product->getProductId(),
+            product->getName(),
+            product->getPrice(),
+            item.getQuantity()
+        );
+    }
+
+    // Step 3: Reserve rollback storage before stock deduction
+    std::vector<Product*> deductedProducts;
+    deductedProducts.reserve(items.size());
+
+    // Step 4: Deduct stock
+    for (const CartItem& item : items) {
+        Product* product =
+            inventory.findProductById(item.getProductId());
+
+        if (product == nullptr ||
+            !product->reduceStock(item.getQuantity())) {
+
+            // Restore all previously deducted stock
+            for (std::size_t i = 0; i < deductedProducts.size(); ++i) {
+                deductedProducts[i]->restoreStock(
+                    items[i].getQuantity()
+                );
+            }
+
+            return false;
+        }
+
+        deductedProducts.push_back(product);
+    }
+
+    // Step 5: Create order, rolling back stock if creation fails
+    try {
+        if (!orderManager.addOrder(customerId, std::move(orderItems))) {
+
+            for (std::size_t i = 0; i < deductedProducts.size(); ++i) {
+                deductedProducts[i]->restoreStock(
+                    items[i].getQuantity()
+                );
+            }
+
+            return false;
+        }
+    }
+    catch (...) {
+        // Restore inventory before propagating the exception
+        for (std::size_t i = 0; i < deductedProducts.size(); ++i) {
+            deductedProducts[i]->restoreStock(
+                items[i].getQuantity()
+            );
+        }
+
+        throw;
+    }
+
+    // Step 6: Clear cart only after successful order creation
+    items.clear();
+
+    return true;
+}
+
+
+

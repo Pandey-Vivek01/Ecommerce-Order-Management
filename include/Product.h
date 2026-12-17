@@ -211,6 +211,7 @@ public:
     int getStockQuantity() const;
 
     bool reduceStock(int quantity);
+    bool restoreStock(int quantity);
     bool updatePrice(double newPrice);
 
     void displayProductDetails() const;

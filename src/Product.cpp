@@ -42,6 +42,15 @@ bool Product::reduceStock(int quantity) {
     return true;
 }
 
+bool Product::restoreStock(int quantity) {
+    if (quantity <= 0) {
+        return false;
+    }
+
+    stockQuantity += quantity;
+    return true;
+}
+
 bool Product::updatePrice(double newPrice) {
     if (newPrice <= 0) {
         return false;

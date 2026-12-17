@@ -1,16 +1,22 @@
+
 #ifndef CART_H
 #define CART_H
-#include<vector>
+
+#include <vector>
 #include "CartItem.h"
 #include "Inventory.h"
+
+class OrderManager;
 
 class Cart {
 private:
     std::vector<CartItem> items;
+
 public:
     bool addItem(int productId, int quantity, Inventory& inventory);
 
-    bool updateQuantity(int productId, int newQuantity, Inventory& inventory);
+    bool updateQuantity(int productId, int newQuantity,
+                        Inventory& inventory);
 
     double getTotalPrice(Inventory& inventory) const;
 
@@ -19,10 +25,13 @@ public:
     void displayCart() const;
 
     int getTotalItems() const;
+
+    bool checkout(int customerId, Inventory& inventory,
+                  OrderManager& orderManager);
 };
 
-
 #endif
+
 
 
 
