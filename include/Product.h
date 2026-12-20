@@ -206,7 +206,7 @@ public:
     Product(int id, std::string n, double p, int stock);
 
     int getProductId() const;
-    std::string getName() const;
+    const std::string& getName() const; // pass by refrence to avoid unnecessary coppying , not using for int and double because they are very small
     double getPrice() const;
     int getStockQuantity() const;
 

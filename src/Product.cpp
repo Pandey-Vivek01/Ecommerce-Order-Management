@@ -21,7 +21,11 @@ int Product::getProductId() const {
     return productId;
 }
 
-std::string Product::getName() const {
+/*Notice the const after the parentheses.
+
+It means this member function promises not to modify the object's state.*/
+
+const std::string& Product::getName() const {
     return name;
 }
 
