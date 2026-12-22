@@ -11,7 +11,7 @@ class Customer {
     
     public :
 
-      Customer(int id , std::string name , std::string email , std::string phone);
+    Customer(int id , std::string name , std::string email , std::string phone);
 
     int getCustomerId() const;
 

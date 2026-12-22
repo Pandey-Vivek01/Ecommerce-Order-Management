@@ -47,3 +47,14 @@ void Customer::displayCustomerDetails() const {
     std::cout << "Phone: " << phone << '\n';
 }
 
+/*
+Why do we validate these values inside the constructor instead of allowing an invalid Customer object to be created and validating it later inside CustomerManager?
+
+Interview point: A class should protect its own invariants. CustomerManager should manage customers, while Customer should protect the validity of an individual customer.
+*/
+
+
+/*Class	                Responsibility
+
+  ..Customer	            ->Ensure an individual customer has valid data.
+  ..CustomerManager	    ->Manage multiple customers and prevent duplicate IDs.*/
